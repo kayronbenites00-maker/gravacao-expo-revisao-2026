@@ -1,19 +1,68 @@
-import { StyleSheet, View } from 'react-native';
+
+import { useState } from 'react';
+import { StyleSheet, Text, View, Alert } from 'react-native';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { Button, ButtonText } from '@/components/ui/button';
 import '@/global.css';
-import { Button, ButtonText } from "@/components/ui/button"
 
 export default function App() {
-  return (
+  const URL_BASE = 'https://api.open5e.com/v2';
 
+  const [data, setData] = useState('nenhum dado');
+
+  const getData = async () => {
+    try {
+      const response = await fetch(
+        URL_BASE + '/search/?query=goblin'
+      );          
+
+      if (!response.ok) {
+        throw new Error('Erro ao buscar os dados');
+      }
+
+      const resultado = await response.json();
+
+      setData(JSON.stringify(resultado, null, 2));
+    } catch (error) {
+      Alert.alert(
+        'D&D',
+        error instanceof Error ? error.message : 'Erro desconhecido'
+      );
+    }
+  };
+
+  const clearData = () => {
+    setData('nenhum dado');
+  };
+
+  return (
     <GluestackUIProvider mode="dark">
       <View style={styles.container}>
-        <Button className="bg-fuchsia-500">
-          <ButtonText>Primeiro Botão</ButtonText>
+        <Text style={styles.negrito}>pesquisar dados</Text>
+
+        <Button
+          variant="secondary"
+          size="default"
+          onPress={getData}
+        >
+          <ButtonText className="font-bold uppercase">
+            Solicitar dados
+          </ButtonText>
         </Button>
+
+        <Button
+          variant="secondary"
+          size="default"
+          onPress={clearData}
+        >
+          <ButtonText className="font-bold uppercase">
+            Limpar dados
+          </ButtonText>
+        </Button>
+
+        <Text style={styles.resultado}>{data}</Text>
       </View>
     </GluestackUIProvider>
-
   );
 }
 
@@ -23,5 +72,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 20,
+  },
+  negrito: {
+    fontWeight: 'bold',
+    marginBottom: 20,
+  },
+  resultado: {
+    margin:40,
+    marginTop: 20,
+    textAlign: 'center',
   },
 });
