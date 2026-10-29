@@ -4,11 +4,11 @@ import { StyleSheet, Text, View, Alert } from 'react-native';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { Button, ButtonText } from '@/components/ui/button';
 import '@/global.css';
-
+//https://api.open5e.com/v2/search/?query=goblin
 export default function App() {
   const URL_BASE = 'https://api.open5e.com/v2';
 
-  const [data, setData] = useState('nenhum dado');
+  const [data, setData] = useState(null);
 
   const getData = async () => {
     try {
@@ -49,6 +49,8 @@ export default function App() {
             Solicitar dados
           </ButtonText>
         </Button>
+
+      
 
         <Button
           variant="secondary"
