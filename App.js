@@ -3,17 +3,18 @@ import { useState } from 'react';
 import { StyleSheet, Text, View, Alert } from 'react-native';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { Button, ButtonText } from '@/components/ui/button';
+import { Divider } from './components/ui/divider';
 import '@/global.css';
-//https://api.open5e.com/v2/search/?query=goblin
+//api/2014/monsters/owlbear
 export default function App() {
-  const URL_BASE = 'https://api.open5e.com/v2';
+  const URL_BASE = 'https://www.dnd5eapi.co';
 
   const [data, setData] = useState(null);
 
   const getData = async () => {
     try {
       const response = await fetch(
-        URL_BASE + '/search/?query=goblin'
+        URL_BASE + "/api/2024"
       );          
 
       if (!response.ok) {
@@ -38,19 +39,20 @@ export default function App() {
   return (
     <GluestackUIProvider mode="dark">
       <View style={styles.container}>
-        <Text style={styles.negrito}>pesquisar dados</Text>
+        <Text style={styles.negrito}>Pesquisar dados</Text>
 
         <Button
+        style={styles.botao}
           variant="secondary"
           size="default"
           onPress={getData}
         >
-          <ButtonText className="font-bold uppercase">
+          <ButtonText >
             Solicitar dados
           </ButtonText>
         </Button>
 
-      
+      <Divider></Divider>
 
         <Button
           variant="secondary"
@@ -85,4 +87,9 @@ const styles = StyleSheet.create({
     marginTop: 20,
     textAlign: 'center',
   },
+  botao:{
+   padding:40,
+   margin:40
+    
+  }
 });
