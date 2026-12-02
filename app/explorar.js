@@ -2,8 +2,8 @@
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
 
-import BottomNav from '../components/BottomNav';
-import styles from './styles';
+
+import styles from '../style/styles';
 
 export default function Explorar() {
 
@@ -73,7 +73,7 @@ export default function Explorar() {
 
       </ScrollView>
 
-      <BottomNav active="explorar" />
+
 
     </View>
   );

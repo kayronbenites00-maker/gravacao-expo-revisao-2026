@@ -2,8 +2,8 @@
 import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
 
-import BottomNav from '../components/BottomNav';
-import styles from './styles';
+
+import styles from '../style/styles';
 
 export default function Home() {
 
@@ -91,10 +91,6 @@ export default function Home() {
         </Link>
 
       </ScrollView>
-
-      {/* NAVEGAÇÃO INFERIOR */}
-      <BottomNav active="home" />
-
     </View>
   );
 }

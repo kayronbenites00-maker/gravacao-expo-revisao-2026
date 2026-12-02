@@ -12,9 +12,9 @@ import {
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Divider } from '../components/ui/divider';
+import { Divider } from './components/ui/divider';
 
-import styles from './styles';
+import styles from './style/styles';
 
 import '@/global.css';
 
