@@ -4,758 +4,950 @@ import { useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  Pressable,
   StyleSheet,
+  Pressable,
+  ScrollView,
   Animated,
   PanResponder,
 } from 'react-native';
 
+import Svg, {
+  Polygon,
+  Line,
+  Circle,
+  Text as SvgText,
+} from 'react-native-svg';
+
 import { Ionicons } from '@expo/vector-icons';
 
-const dados = [
-  { nome: 'D4', lados: 4 },
-  { nome: 'D6', lados: 6 },
-  { nome: 'D8', lados: 8 },
-  { nome: 'D10', lados: 10 },
-  { nome: 'D12', lados: 12 },
-  { nome: 'D20', lados: 20 },
-  { nome: 'D100', lados: 100 },
+// Dados disponíveis
+const DADOS = [4, 6, 8, 10, 12, 20, 100];
+
+const CORES = [
+  { nome: 'Vermelho', valor: '#B52D3B' },
+  { nome: 'Vinho', valor: '#791F2B' },
+  { nome: 'Roxo', valor: '#7546A8' },
+  { nome: 'Azul', valor: '#3976B8' },
+  { nome: 'Verde', valor: '#43845A' },
 ];
 
-const cores = [
-  { nome: 'Critical20', cor: '#B52D3B' },
-  { nome: 'Rubi', cor: '#8D2435' },
-  { nome: 'Safira', cor: '#315A9B' },
-  { nome: 'Esmeralda', cor: '#27805E' },
-  { nome: 'Ametista', cor: '#7545A6' },
-  { nome: 'Ouro', cor: '#A98232' },
-  { nome: 'Obsidiana', cor: '#393939' },
-  { nome: 'Marfim', cor: '#C6B99B' },
-];
+// Gera um número aleatório
+function sortear(lados) {
+  return Math.floor(Math.random() * lados) + 1;
+}
+
+// Desenho do dado em SVG
+function DesenhoDado({ lados, cor, numero }) {
+  if (lados === 20) {
+    return (
+      <Svg width="230" height="210" viewBox="0 0 230 210">
+        <Polygon
+          points="115,8 211,65 193,166 115,202 37,166 19,65"
+          fill={cor}
+          stroke="#E8B6B9"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+
+        <Polygon
+          points="115,8 115,105 19,65"
+          fill="#FFFFFF"
+          opacity="0.12"
+        />
+
+        <Polygon
+          points="115,8 211,65 115,105"
+          fill="#000000"
+          opacity="0.18"
+        />
+
+        <Polygon
+          points="19,65 115,105 37,166"
+          fill="#000000"
+          opacity="0.12"
+        />
+
+        <Polygon
+          points="211,65 193,166 115,105"
+          fill="#FFFFFF"
+          opacity="0.08"
+        />
+
+        <Polygon
+          points="37,166 115,105 115,202"
+          fill="#FFFFFF"
+          opacity="0.09"
+        />
+
+        <Polygon
+          points="115,105 193,166 115,202"
+          fill="#000000"
+          opacity="0.2"
+        />
+
+        <Line x1="115" y1="8" x2="115" y2="105" stroke="#F5D9DA" opacity="0.55" />
+        <Line x1="19" y1="65" x2="115" y2="105" stroke="#F5D9DA" opacity="0.4" />
+        <Line x1="211" y1="65" x2="115" y2="105" stroke="#F5D9DA" opacity="0.4" />
+        <Line x1="37" y1="166" x2="115" y2="105" stroke="#F5D9DA" opacity="0.4" />
+        <Line x1="193" y1="166" x2="115" y2="105" stroke="#F5D9DA" opacity="0.4" />
+        <Line x1="115" y1="202" x2="115" y2="105" stroke="#F5D9DA" opacity="0.4" />
+
+        <SvgText
+          x="115"
+          y="116"
+          fontSize="43"
+          fontWeight="bold"
+          fill="#FFFFFF"
+          textAnchor="middle"
+        >
+          {numero}
+        </SvgText>
+      </Svg>
+    );
+  }
+
+  if (lados === 4) {
+    return (
+      <Svg width="210" height="190" viewBox="0 0 210 190">
+        <Polygon
+          points="105,8 198,174 12,174"
+          fill={cor}
+          stroke="#E8B6B9"
+          strokeWidth="3"
+        />
+        <Line x1="105" y1="8" x2="105" y2="174" stroke="#FFFFFF" opacity="0.4" />
+        <Line x1="12" y1="174" x2="105" y2="100" stroke="#FFFFFF" opacity="0.4" />
+        <Line x1="198" y1="174" x2="105" y2="100" stroke="#000000" opacity="0.3" />
+        <SvgText x="105" y="125" fontSize="35" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
+          {numero}
+        </SvgText>
+      </Svg>
+    );
+  }
+
+  return (
+    <Svg width="210" height="190" viewBox="0 0 210 190">
+      <Polygon
+        points="45,15 165,15 200,95 165,175 45,175 10,95"
+        fill={cor}
+        stroke="#E8B6B9"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+
+      <Polygon
+        points="45,15 105,95 10,95"
+        fill="#FFFFFF"
+        opacity="0.12"
+      />
+
+      <Polygon
+        points="45,15 165,15 105,95"
+        fill="#FFFFFF"
+        opacity="0.07"
+      />
+
+      <Polygon
+        points="165,15 200,95 105,95"
+        fill="#000000"
+        opacity="0.15"
+      />
+
+      <Polygon
+        points="10,95 105,95 45,175"
+        fill="#000000"
+        opacity="0.12"
+      />
+
+      <Polygon
+        points="200,95 165,175 105,95"
+        fill="#000000"
+        opacity="0.2"
+      />
+
+      <Line x1="45" y1="15" x2="105" y2="95" stroke="#FFFFFF" opacity="0.35" />
+      <Line x1="165" y1="15" x2="105" y2="95" stroke="#FFFFFF" opacity="0.35" />
+      <Line x1="10" y1="95" x2="105" y2="95" stroke="#FFFFFF" opacity="0.35" />
+      <Line x1="200" y1="95" x2="105" y2="95" stroke="#FFFFFF" opacity="0.35" />
+      <Line x1="45" y1="175" x2="105" y2="95" stroke="#FFFFFF" opacity="0.35" />
+      <Line x1="165" y1="175" x2="105" y2="95" stroke="#FFFFFF" opacity="0.35" />
+
+      <SvgText x="105" y="108" fontSize="37" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
+        {numero}
+      </SvgText>
+    </Svg>
+  );
+}
 
 export default function Dados() {
   const [dadoSelecionado, setDadoSelecionado] = useState(20);
-  const [corSelecionada, setCorSelecionada] = useState(cores[0]);
+  const [corSelecionada, setCorSelecionada] = useState('#B52D3B');
   const [quantidade, setQuantidade] = useState(1);
   const [modificador, setModificador] = useState(0);
   const [modo, setModo] = useState('normal');
 
-  const [resultado, setResultado] = useState(null);
+  const [resultados, setResultados] = useState([]);
   const [historico, setHistorico] = useState([]);
-  const [efeito, setEfeito] = useState('');
-
   const [rolando, setRolando] = useState(false);
 
-  const giro = useRef(new Animated.Value(0)).current;
-  const movimento = useRef(new Animated.ValueXY()).current;
+  const rotacao = useRef(new Animated.Value(0)).current;
+  const escala = useRef(new Animated.Value(1)).current;
 
-  // Mantém as configurações atualizadas para o gesto de arrastar
   const configuracoes = useRef({});
-
-  const rolar = () => {
-    if (rolando) return;
-
-    const lados = configuracoes.current.lados || dadoSelecionado;
-    const qtd = configuracoes.current.quantidade || 1;
-    const mod = configuracoes.current.modificador ?? 0;
-    const tipo = configuracoes.current.modo || 'normal';
-
-    let resultados = [];
-
-    for (let i = 0; i < qtd; i++) {
-      if (lados === 20 && qtd === 1 && tipo !== 'normal') {
-        const primeiro = Math.floor(Math.random() * 20) + 1;
-        const segundo = Math.floor(Math.random() * 20) + 1;
-
-        resultados = [primeiro, segundo];
-
-        resultados = [
-          tipo === 'vantagem'
-            ? Math.max(primeiro, segundo)
-            : Math.min(primeiro, segundo),
-        ];
-      } else {
-        resultados.push(Math.floor(Math.random() * lados) + 1);
-      }
-    }
-
-    const total = resultados.reduce((a, b) => a + b, 0) + mod;
-    const natural = resultados[0];
-
-    let tipoEfeito = '';
-
-    if (lados === 20 && qtd === 1) {
-      if (natural === 20) tipoEfeito = 'critico';
-      if (natural === 1) tipoEfeito = 'falha';
-    }
-
-    setRolando(true);
-    setEfeito('');
-
-    giro.setValue(0);
-
-    Animated.timing(giro, {
-      toValue: 1,
-      duration: 850,
-      useNativeDriver: true,
-    }).start(() => {
-      setResultado({
-        resultados,
-        total,
-        lados,
-        modificador: mod,
-        modo: tipo,
-      });
-
-      setEfeito(tipoEfeito);
-
-      const registro = {
-        id: Date.now().toString(),
-        dados: resultados,
-        total,
-        lados,
-        efeito: tipoEfeito,
-        modificador: mod,
-      };
-
-      setHistorico((anterior) => [
-        registro,
-        ...anterior,
-      ].slice(0, 12));
-
-      setRolando(false);
-    });
-  };
+  const rolarRef = useRef(null);
 
   configuracoes.current = {
-    lados: dadoSelecionado,
+    dadoSelecionado,
     quantidade,
     modificador,
     modo,
   };
 
-  const panResponder = useRef(
+  function rolar() {
+    if (rolando) return;
+
+    const config = configuracoes.current;
+    const novosResultados = [];
+
+    for (let i = 0; i < config.quantidade; i++) {
+      let valor;
+      let alternativas = [];
+
+      if (
+        config.modo !== 'normal' &&
+        config.dadoSelecionado === 20
+      ) {
+        const primeiro = sortear(20);
+        const segundo = sortear(20);
+
+        alternativas = [primeiro, segundo];
+
+        valor =
+          config.modo === 'vantagem'
+            ? Math.max(primeiro, segundo)
+            : Math.min(primeiro, segundo);
+      } else {
+        valor = sortear(config.dadoSelecionado);
+      }
+
+      novosResultados.push({
+        valor,
+        alternativas,
+      });
+    }
+
+    const soma = novosResultados.reduce(
+      (total, item) => total + item.valor,
+      0
+    );
+
+    const total = soma + config.modificador;
+
+    const critico =
+      config.dadoSelecionado === 20 &&
+      config.quantidade === 1 &&
+      novosResultados[0].valor === 20;
+
+    const falha =
+      config.dadoSelecionado === 20 &&
+      config.quantidade === 1 &&
+      novosResultados[0].valor === 1;
+
+    const resultado = {
+      dados: novosResultados,
+      soma,
+      modificador: config.modificador,
+      total,
+      critico,
+      falha,
+      lados: config.dadoSelecionado,
+      modo: config.modo,
+    };
+
+    setRolando(true);
+    setResultados([]);
+
+    rotacao.setValue(0);
+    escala.setValue(0.8);
+
+    Animated.parallel([
+      Animated.timing(rotacao, {
+        toValue: 1,
+        duration: 700,
+        useNativeDriver: true,
+      }),
+      Animated.sequence([
+        Animated.spring(escala, {
+          toValue: 1.15,
+          useNativeDriver: true,
+          friction: 4,
+        }),
+        Animated.spring(escala, {
+          toValue: 1,
+          useNativeDriver: true,
+          friction: 5,
+        }),
+      ]),
+    ]).start(() => {
+      setResultados([resultado]);
+
+      setHistorico((anterior) => [
+        resultado,
+        ...anterior,
+      ].slice(0, 12));
+
+      setRolando(false);
+    });
+  }
+
+  rolarRef.current = rolar;
+
+  const movimento = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, gesto) =>
+        Math.abs(gesto.dx) > 15 ||
+        Math.abs(gesto.dy) > 15,
 
-      onMoveShouldSetPanResponder: (_, gesture) =>
-        Math.abs(gesture.dx) > 5 ||
-        Math.abs(gesture.dy) > 5,
-
-      onPanResponderMove: (_, gesture) => {
-        movimento.setValue({
-          x: gesture.dx,
-          y: gesture.dy,
-        });
-      },
-
-      onPanResponderRelease: () => {
-        movimento.setValue({ x: 0, y: 0 });
-        rolar();
-      },
-
-      onPanResponderTerminate: () => {
-        movimento.setValue({ x: 0, y: 0 });
+      onPanResponderRelease: (_, gesto) => {
+        if (
+          Math.abs(gesto.dx) > 45 ||
+          Math.abs(gesto.dy) > 45
+        ) {
+          rolarRef.current?.();
+        }
       },
     })
   ).current;
 
-  const rotacao = giro.interpolate({
+  const rotacaoInterpolada = rotacao.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '720deg'],
   });
 
-  const escala = giro.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [1, 0.75, 1],
-  });
-
-  const corDoEfeito =
-    efeito === 'critico'
-      ? '#E5B64B'
-      : efeito === 'falha'
-        ? '#E04444'
-        : corSelecionada.cor;
-
-  const nomeEfeito =
-    efeito === 'critico'
-      ? 'ACERTO CRÍTICO!'
-      : efeito === 'falha'
-        ? 'FALHA CRÍTICA!'
-        : '';
-
-  const ajustarQuantidade = (valor) => {
-    setQuantidade((atual) =>
-      Math.max(1, Math.min(10, atual + valor))
-    );
-  };
-
-  const ajustarModificador = (valor) => {
-    setModificador((atual) => atual + valor);
-  };
-
-  const limparHistorico = () => {
-    setHistorico([]);
-  };
+  const ultimoResultado = resultados[0];
 
   return (
     <ScrollView
-      style={styles.tela}
+      style={styles.container}
       contentContainerStyle={styles.conteudo}
       showsVerticalScrollIndicator={false}
     >
-
-      {/* CABEÇALHO */}
-
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.logo}>D&D</Text>
-          <Text style={styles.subtitulo}>
-            ROLADOR DE DADOS
-          </Text>
-        </View>
-
-        <Ionicons
-          name="dice-outline"
-          size={30}
-          color="#B52D3B"
-        />
+      <View style={styles.cabecalho}>
+        <Text style={styles.titulo}>Rolagem de Dados</Text>
+        <Text style={styles.subtitulo}>
+          Prepare seus dados e role para descobrir seu destino.
+        </Text>
       </View>
 
-      {/* MESA */}
-
-      <View style={styles.mesa}>
-        <Text style={styles.mesaTitulo}>
-          MESA DE ROLAGEM
+      {/* Área principal do dado */}
+      <View style={styles.areaDado}>
+        <Text style={styles.nomeDado}>
+          D{dadoSelecionado}
         </Text>
 
         <View
-          style={styles.areaDado}
-          {...panResponder.panHandlers}
+          style={styles.dadoToque}
+          {...movimento.panHandlers}
         >
           <Animated.View
-            style={[
-              styles.dado,
-              {
-                backgroundColor: corDoEfeito,
-                transform: [
-                  { translateX: movimento.x },
-                  { translateY: movimento.y },
-                  { rotate: rotacao },
-                  { scale: escala },
-                ],
-              },
-            ]}
+            style={{
+              transform: [
+                { rotate: rotacaoInterpolada },
+                { scale: escala },
+              ],
+            }}
           >
-            <View style={styles.dadoInterno}>
-              {efeito === 'falha' ? (
-                <Ionicons
-                  name="skull-outline"
-                  size={43}
-                  color="#FFFFFF"
-                />
-              ) : (
-                <Text style={styles.numeroDado}>
-                  {resultado
-                    ? resultado.total
-                    : dadoSelecionado}
-                </Text>
-              )}
-
-              <Text style={styles.tipoDado}>
-                D{dadoSelecionado}
-              </Text>
-            </View>
+            <DesenhoDado
+              lados={dadoSelecionado}
+              cor={corSelecionada}
+              numero={
+                ultimoResultado
+                  ? ultimoResultado.dados[0].valor
+                  : dadoSelecionado
+              }
+            />
           </Animated.View>
         </View>
 
-        {efeito !== '' ? (
-          <Text
-            style={[
-              styles.mensagemEfeito,
-              {
-                color: corDoEfeito,
-              },
-            ]}
-          >
-            {nomeEfeito}
-          </Text>
-        ) : (
-          <Text style={styles.instrucao}>
-            Arraste o dado ou pressione ROLAR
-          </Text>
-        )}
+        <Text style={styles.dicaArrastar}>
+          <Ionicons name="move-outline" size={15} color="#999" />
+          {'  '}Arraste o dado para rolar
+        </Text>
 
-        {resultado && (
-          <Text style={styles.resultadoTexto}>
-            Resultado: {resultado.total}
-            {resultado.modificador !== 0
-              ? ` (${resultado.modificador > 0 ? '+' : ''}${resultado.modificador})`
-              : ''}
+        <Pressable
+          style={[
+            styles.botaoRolar,
+            rolando && styles.botaoDesativado,
+          ]}
+          onPress={rolar}
+          disabled={rolando}
+        >
+          <Ionicons name="dice-outline" size={22} color="#FFF" />
+          <Text style={styles.textoBotao}>
+            {rolando ? 'ROLANDO...' : 'ROLAR DADOS'}
           </Text>
-        )}
+        </Pressable>
       </View>
 
-      {/* ESCOLHER DADO */}
+      {/* Resultado */}
+      {ultimoResultado && (
+        <View style={styles.resultadoBox}>
+          <Text style={styles.resultadoTitulo}>
+            RESULTADO
+          </Text>
 
-      <Text style={styles.tituloSecao}>
-        Dados
-      </Text>
+          {ultimoResultado.critico && (
+            <View style={styles.mensagemCritica}>
+              <Ionicons name="sparkles" size={19} color="#F1C16B" />
+              <Text style={styles.textoCritico}>
+                SUCESSO CRÍTICO!
+              </Text>
+              <Ionicons name="sparkles" size={19} color="#F1C16B" />
+            </View>
+          )}
 
-      <View style={styles.listaDados}>
-        {dados.map((item) => (
-          <Pressable
-            key={item.nome}
-            style={[
-              styles.itemDado,
-              dadoSelecionado === item.lados &&
-                styles.itemDadoAtivo,
-            ]}
-            onPress={() => {
-              setDadoSelecionado(item.lados);
-              setResultado(null);
-              setEfeito('');
-            }}
-          >
-            <Ionicons
-              name="diamond-outline"
-              size={29}
-              color={
-                dadoSelecionado === item.lados
-                  ? '#FFFFFF'
-                  : '#C65A64'
-              }
-            />
+          {ultimoResultado.falha && (
+            <View style={styles.mensagemFalha}>
+              <Ionicons name="skull-outline" size={19} color="#E56B72" />
+              <Text style={styles.textoFalha}>
+                FALHA CRÍTICA!
+              </Text>
+            </View>
+          )}
 
-            <Text
-              style={[
-                styles.nomeDado,
-                dadoSelecionado === item.lados &&
-                  styles.nomeDadoAtivo,
-              ]}
-            >
-              {item.nome}
+          {ultimoResultado.dados.map((item, index) => (
+            <View key={index} style={styles.linhaResultado}>
+              <Text style={styles.textoResultado}>
+                Dado {index + 1}
+              </Text>
+
+              <View>
+                <Text style={styles.valorResultado}>
+                  {item.valor}
+                </Text>
+
+                {item.alternativas.length > 0 && (
+                  <Text style={styles.alternativas}>
+                    Rolagens: {item.alternativas.join(' e ')}
+                  </Text>
+                )}
+              </View>
+            </View>
+          ))}
+
+          <View style={styles.divisor} />
+
+          <View style={styles.linhaResultado}>
+            <Text style={styles.textoResultado}>
+              Soma dos dados
             </Text>
-          </Pressable>
-        ))}
+            <Text style={styles.valorResultado}>
+              {ultimoResultado.soma}
+            </Text>
+          </View>
+
+          <View style={styles.linhaResultado}>
+            <Text style={styles.textoResultado}>
+              Modificador
+            </Text>
+            <Text style={styles.valorResultado}>
+              {ultimoResultado.modificador >= 0 ? '+' : ''}
+              {ultimoResultado.modificador}
+            </Text>
+          </View>
+
+          <View style={styles.totalBox}>
+            <Text style={styles.totalLabel}>TOTAL</Text>
+            <Text style={styles.totalValor}>
+              {ultimoResultado.total}
+            </Text>
+          </View>
+        </View>
+      )}
+
+      {/* Seleção de dados */}
+      <View style={styles.secao}>
+        <Text style={styles.tituloSecao}>ESCOLHER DADO</Text>
+
+        <View style={styles.listaDados}>
+          {DADOS.map((dado) => (
+            <Pressable
+              key={dado}
+              style={[
+                styles.itemDado,
+                dadoSelecionado === dado &&
+                  styles.itemDadoAtivo,
+              ]}
+              onPress={() => {
+                setDadoSelecionado(dado);
+                setResultados([]);
+              }}
+            >
+              <Text
+                style={[
+                  styles.textoItemDado,
+                  dadoSelecionado === dado &&
+                    styles.textoItemAtivo,
+                ]}
+              >
+                D{dado}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
-      {/* QUANTIDADE E MODIFICADOR */}
+      {/* Configurações */}
+      <View style={styles.secao}>
+        <Text style={styles.tituloSecao}>CONFIGURAÇÕES</Text>
 
-      <View style={styles.controles}>
-        <View style={styles.controle}>
-          <Text style={styles.label}>
-            QUANTIDADE
-          </Text>
+        <View style={styles.configLinha}>
+          <Text style={styles.configTitulo}>Quantidade</Text>
 
-          <View style={styles.controleLinha}>
+          <View style={styles.controleNumero}>
             <Pressable
-              style={styles.botaoPequeno}
-              onPress={() => ajustarQuantidade(-1)}
+              style={styles.botaoNumero}
+              onPress={() =>
+                setQuantidade((q) => Math.max(1, q - 1))
+              }
             >
-              <Ionicons name="remove" color="#FFFFFF" size={18}/>
+              <Ionicons name="remove" size={19} color="#FFF" />
             </Pressable>
 
-            <Text style={styles.numeroControle}>
+            <Text style={styles.numeroConfig}>
               {quantidade}
             </Text>
 
             <Pressable
-              style={styles.botaoPequeno}
-              onPress={() => ajustarQuantidade(1)}
+              style={styles.botaoNumero}
+              onPress={() =>
+                setQuantidade((q) => Math.min(20, q + 1))
+              }
             >
-              <Ionicons name="add" color="#FFFFFF" size={18}/>
+              <Ionicons name="add" size={19} color="#FFF" />
             </Pressable>
           </View>
         </View>
 
-        <View style={styles.controle}>
-          <Text style={styles.label}>
-            MODIFICADOR
-          </Text>
+        <View style={styles.configLinha}>
+          <Text style={styles.configTitulo}>Modificador</Text>
 
-          <View style={styles.controleLinha}>
+          <View style={styles.controleNumero}>
             <Pressable
-              style={styles.botaoPequeno}
-              onPress={() => ajustarModificador(-1)}
+              style={styles.botaoNumero}
+              onPress={() =>
+                setModificador((m) => Math.max(-99, m - 1))
+              }
             >
-              <Ionicons name="remove" color="#FFFFFF" size={18}/>
+              <Ionicons name="remove" size={19} color="#FFF" />
             </Pressable>
 
-            <Text style={styles.numeroControle}>
-              {modificador > 0 ? `+${modificador}` : modificador}
+            <Text style={styles.numeroConfig}>
+              {modificador > 0 ? '+' : ''}
+              {modificador}
             </Text>
 
             <Pressable
-              style={styles.botaoPequeno}
-              onPress={() => ajustarModificador(1)}
+              style={styles.botaoNumero}
+              onPress={() =>
+                setModificador((m) => Math.min(99, m + 1))
+              }
             >
-              <Ionicons name="add" color="#FFFFFF" size={18}/>
+              <Ionicons name="add" size={19} color="#FFF" />
             </Pressable>
           </View>
         </View>
-      </View>
 
-      {/* MODO DE ROLAGEM */}
+        <Text style={styles.configTitulo}>Tipo de rolagem</Text>
 
-      <Text style={styles.labelCentral}>
-        TIPO DE ROLAGEM
-      </Text>
-
-      <View style={styles.modos}>
-        {[
-          { id: 'desvantagem', nome: 'Desvantagem' },
-          { id: 'normal', nome: 'Normal' },
-          { id: 'vantagem', nome: 'Vantagem' },
-        ].map((item) => (
-          <Pressable
-            key={item.id}
-            style={[
-              styles.botaoModo,
-              modo === item.id && styles.modoAtivo,
-            ]}
-            onPress={() => setModo(item.id)}
-          >
-            <Text
+        <View style={styles.listaModos}>
+          {[
+            { id: 'normal', nome: 'Normal' },
+            { id: 'vantagem', nome: 'Vantagem' },
+            { id: 'desvantagem', nome: 'Desvantagem' },
+          ].map((item) => (
+            <Pressable
+              key={item.id}
               style={[
-                styles.textoModo,
-                modo === item.id && styles.textoModoAtivo,
+                styles.itemModo,
+                modo === item.id && styles.itemModoAtivo,
+                item.id !== 'normal' &&
+                  dadoSelecionado !== 20 &&
+                  styles.itemModoDesativado,
               ]}
+              disabled={
+                item.id !== 'normal' &&
+                dadoSelecionado !== 20
+              }
+              onPress={() => setModo(item.id)}
             >
-              {item.nome}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {/* BOTÃO ROLAR */}
-
-      <Pressable
-        style={[
-          styles.botaoRolar,
-          rolando && styles.botaoDesativado,
-        ]}
-        onPress={rolar}
-        disabled={rolando}
-      >
-        <Ionicons
-          name="dice-outline"
-          size={21}
-          color="#FFFFFF"
-        />
-
-        <Text style={styles.textoRolar}>
-          {rolando ? 'ROLANDO...' : `ROLAR D${dadoSelecionado}`}
-        </Text>
-      </Pressable>
-
-      {/* PERSONALIZAR */}
-
-      <Text style={styles.tituloSecao}>
-        Personalizar dado
-      </Text>
-
-      <View style={styles.listaCores}>
-        {cores.map((item) => (
-          <Pressable
-            key={item.nome}
-            style={[
-              styles.itemCor,
-              corSelecionada.nome === item.nome &&
-                styles.corAtiva,
-            ]}
-            onPress={() => setCorSelecionada(item)}
-          >
-            <View
-              style={[
-                styles.amostraCor,
-                { backgroundColor: item.cor },
-              ]}
-            >
-              <Text style={styles.amostraNumero}>
-                20
+              <Text
+                style={[
+                  styles.textoModo,
+                  modo === item.id && styles.textoModoAtivo,
+                ]}
+              >
+                {item.nome}
               </Text>
-            </View>
+            </Pressable>
+          ))}
+        </View>
 
-            <Text style={styles.nomeCor}>
-              {item.nome}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {/* HISTÓRICO */}
-
-      <View style={styles.historicoCabecalho}>
-        <Text style={styles.tituloSecao}>
-          Histórico
-        </Text>
-
-        {historico.length > 0 && (
-          <Pressable onPress={limparHistorico}>
-            <Text style={styles.limpar}>
-              Limpar
-            </Text>
-          </Pressable>
+        {dadoSelecionado !== 20 && modo !== 'normal' && (
+          <Text style={styles.aviso}>
+            Vantagem e desvantagem estão disponíveis apenas no D20.
+          </Text>
         )}
       </View>
 
-      {historico.length === 0 ? (
-        <Text style={styles.historicoVazio}>
-          Nenhuma rolagem ainda. Jogue um dado para começar.
-        </Text>
-      ) : (
-        historico.map((item) => (
-          <View
-            key={item.id}
-            style={styles.itemHistorico}
-          >
-            <View>
-              <Text style={styles.historicoNome}>
-                D{item.lados} · {item.dados.join(', ')}
-              </Text>
+      {/* Cores */}
+      <View style={styles.secao}>
+        <Text style={styles.tituloSecao}>COR DO DADO</Text>
 
-              <Text style={styles.historicoDescricao}>
-                {item.efeito === 'critico'
-                  ? 'Acerto crítico'
-                  : item.efeito === 'falha'
-                    ? 'Falha crítica'
-                    : 'Rolagem normal'}
+        <View style={styles.listaCores}>
+          {CORES.map((cor) => (
+            <Pressable
+              key={cor.valor}
+              style={[
+                styles.circuloCor,
+                { backgroundColor: cor.valor },
+                corSelecionada === cor.valor &&
+                  styles.corSelecionada,
+              ]}
+              onPress={() => setCorSelecionada(cor.valor)}
+            >
+              {corSelecionada === cor.valor && (
+                <Ionicons name="checkmark" size={19} color="#FFF" />
+              )}
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
+      {/* Histórico */}
+      <View style={styles.secao}>
+        <View style={styles.historicoCabecalho}>
+          <Text style={styles.tituloSecao}>HISTÓRICO</Text>
+
+          <Pressable onPress={() => setHistorico([])}>
+            <Text style={styles.limparTexto}>Limpar</Text>
+          </Pressable>
+        </View>
+
+        {historico.length === 0 ? (
+          <Text style={styles.historicoVazio}>
+            Suas rolagens aparecerão aqui.
+          </Text>
+        ) : (
+          historico.map((item, index) => (
+            <View key={index} style={styles.itemHistorico}>
+              <View>
+                <Text style={styles.historicoDado}>
+                  {item.quantidade || item.dados.length}x D{item.lados}
+                </Text>
+                <Text style={styles.historicoDetalhe}>
+                  {item.dados.map((d) => d.valor).join(' + ')}
+                  {item.modificador !== 0
+                    ? ` ${item.modificador > 0 ? '+' : ''}${item.modificador}`
+                    : ''}
+                </Text>
+              </View>
+
+              <Text style={styles.historicoTotal}>
+                {item.total}
               </Text>
             </View>
-
-            <Text
-              style={[
-                styles.historicoResultado,
-                item.efeito === 'critico' && { color: '#E5B64B' },
-                item.efeito === 'falha' && { color: '#E04444' },
-              ]}
-            >
-              {item.total}
-            </Text>
-          </View>
-        ))
-      )}
-
+          ))
+        )}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  tela: {
+  container: {
     flex: 1,
     backgroundColor: '#111010',
   },
 
   conteudo: {
-    padding: 18,
+    padding: 20,
     paddingBottom: 45,
   },
 
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 17,
-    borderBottomWidth: 1,
-    borderBottomColor: '#302629',
+  cabecalho: {
+    marginBottom: 22,
   },
 
-  logo: {
-    color: '#C44450',
-    fontSize: 23,
+  titulo: {
+    color: '#F4EEEE',
+    fontSize: 25,
     fontWeight: 'bold',
   },
 
   subtitulo: {
-    color: '#A99B9B',
+    color: '#999090',
+    fontSize: 13,
+    marginTop: 7,
+    lineHeight: 20,
+  },
+
+  areaDado: {
+    backgroundColor: '#211A1B',
+    borderWidth: 1,
+    borderColor: '#3A292B',
+    borderRadius: 12,
+    padding: 20,
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+
+  nomeDado: {
+    color: '#D5A0A4',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+
+  dadoToque: {
+    paddingVertical: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  dicaArrastar: {
+    color: '#999090',
+    fontSize: 12,
+    marginBottom: 20,
+  },
+
+  botaoRolar: {
+    backgroundColor: '#A52A38',
+    width: '100%',
+    paddingVertical: 15,
+    borderRadius: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+
+  botaoDesativado: {
+    opacity: 0.6,
+  },
+
+  textoBotao: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+
+  resultadoBox: {
+    backgroundColor: '#211A1B',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#563137',
+    padding: 18,
+    marginBottom: 25,
+  },
+
+  resultadoTitulo: {
+    color: '#D5A0A4',
+    fontSize: 12,
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
+    marginBottom: 15,
+  },
+
+  mensagemCritica: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 9,
+    padding: 12,
+    backgroundColor: '#49351D',
+    borderRadius: 6,
+    marginBottom: 14,
+  },
+
+  textoCritico: {
+    color: '#F1C16B',
+    fontWeight: 'bold',
+  },
+
+  mensagemFalha: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 9,
+    padding: 12,
+    backgroundColor: '#481F24',
+    borderRadius: 6,
+    marginBottom: 14,
+  },
+
+  textoFalha: {
+    color: '#E56B72',
+    fontWeight: 'bold',
+  },
+
+  linhaResultado: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 7,
+  },
+
+  textoResultado: {
+    color: '#BDB3B3',
+    fontSize: 14,
+  },
+
+  valorResultado: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: 'bold',
+    textAlign: 'right',
+  },
+
+  alternativas: {
+    color: '#999090',
     fontSize: 10,
     marginTop: 3,
   },
 
-  mesa: {
-    backgroundColor: '#191617',
-    borderWidth: 1,
-    borderColor: '#393033',
-    borderRadius: 13,
-    padding: 17,
-    marginTop: 22,
+  divisor: {
+    height: 1,
+    backgroundColor: '#493236',
+    marginVertical: 12,
+  },
+
+  totalBox: {
+    backgroundColor: '#421D24',
+    padding: 15,
+    marginTop: 12,
+    borderRadius: 7,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
 
-  mesaTitulo: {
-    color: '#A99B9B',
-    fontSize: 10,
-    letterSpacing: 1.5,
-  },
-
-  areaDado: {
-    height: 175,
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  dado: {
-    width: 105,
-    height: 105,
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: '#E6A0A4',
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 12,
-  },
-
-  dadoInterno: {
-    alignItems: 'center',
-  },
-
-  numeroDado: {
-    color: '#FFFFFF',
-    fontSize: 36,
+  totalLabel: {
+    color: '#E7C8CA',
+    fontSize: 13,
     fontWeight: 'bold',
   },
 
-  tipoDado: {
+  totalValor: {
     color: '#FFFFFF',
-    fontSize: 11,
-    marginTop: 2,
-  },
-
-  instrucao: {
-    color: '#A99B9B',
-    fontSize: 12,
-  },
-
-  mensagemEfeito: {
-    fontSize: 19,
+    fontSize: 30,
     fontWeight: 'bold',
-    marginTop: 7,
   },
 
-  resultadoTexto: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    marginTop: 10,
+  secao: {
+    marginBottom: 26,
   },
 
   tituloSecao: {
-    color: '#F0E8E8',
-    fontSize: 19,
+    color: '#D5A0A4',
+    fontSize: 12,
     fontWeight: 'bold',
-    marginTop: 27,
+    letterSpacing: 1.2,
     marginBottom: 14,
   },
 
   listaDados: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 8,
+    gap: 9,
   },
 
   itemDado: {
-    width: '23%',
-    minHeight: 75,
-    backgroundColor: '#20191B',
+    width: '22%',
+    backgroundColor: '#211A1B',
     borderWidth: 1,
-    borderColor: '#423034',
-    borderRadius: 8,
+    borderColor: '#3A292B',
+    borderRadius: 6,
+    paddingVertical: 14,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
   },
 
   itemDadoAtivo: {
-    backgroundColor: '#792631',
-    borderColor: '#C44A55',
+    backgroundColor: '#6D202B',
+    borderColor: '#B52D3B',
   },
 
-  nomeDado: {
-    color: '#C6B9B9',
-    fontSize: 12,
+  textoItemDado: {
+    color: '#C5BABA',
+    fontWeight: 'bold',
   },
 
-  nomeDadoAtivo: {
+  textoItemAtivo: {
     color: '#FFFFFF',
-    fontWeight: 'bold',
   },
 
-  controles: {
+  configLinha: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 27,
-  },
-
-  controle: {
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 10,
+    marginBottom: 17,
   },
 
-  label: {
-    color: '#A99B9B',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+  configTitulo: {
+    color: '#E3DADA',
+    fontSize: 14,
+    marginBottom: 12,
   },
 
-  controleLinha: {
+  controleNumero: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
+    gap: 16,
   },
 
-  botaoPequeno: {
+  botaoNumero: {
     width: 34,
     height: 34,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: '#514347',
-    justifyContent: 'center',
+    backgroundColor: '#3A2529',
+    borderRadius: 5,
     alignItems: 'center',
-    backgroundColor: '#211B1D',
-  },
-
-  numeroControle: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: 'bold',
-    minWidth: 22,
-    textAlign: 'center',
-  },
-
-  labelCentral: {
-    color: '#A99B9B',
-    fontSize: 10,
-    textAlign: 'center',
-    marginTop: 25,
-    marginBottom: 10,
-  },
-
-  modos: {
-    flexDirection: 'row',
     justifyContent: 'center',
-    gap: 7,
   },
 
-  botaoModo: {
-    backgroundColor: '#211B1D',
+  numeroConfig: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    minWidth: 24,
+    textAlign: 'center',
+  },
+
+  listaModos: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+
+  itemModo: {
+    flex: 1,
+    paddingVertical: 12,
+    backgroundColor: '#211A1B',
     borderWidth: 1,
-    borderColor: '#49383C',
-    paddingVertical: 11,
-    paddingHorizontal: 12,
-    borderRadius: 7,
+    borderColor: '#3A292B',
+    borderRadius: 6,
+    alignItems: 'center',
   },
 
-  modoAtivo: {
-    backgroundColor: '#792631',
-    borderColor: '#B9434E',
+  itemModoAtivo: {
+    backgroundColor: '#6D202B',
+    borderColor: '#B52D3B',
+  },
+
+  itemModoDesativado: {
+    opacity: 0.4,
   },
 
   textoModo: {
-    color: '#C9BDBD',
+    color: '#BDB3B3',
     fontSize: 11,
   },
 
@@ -764,67 +956,29 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
-  botaoRolar: {
-    backgroundColor: '#B52D3B',
-    borderRadius: 8,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    marginTop: 20,
-  },
-
-  botaoDesativado: {
-    opacity: 0.5,
-  },
-
-  textoRolar: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: 'bold',
+  aviso: {
+    color: '#C58B8F',
+    fontSize: 11,
+    marginTop: 10,
   },
 
   listaCores: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    gap: 15,
   },
 
-  itemCor: {
-    width: '23%',
-    flexGrow: 1,
-    backgroundColor: '#1D191A',
-    borderWidth: 1,
-    borderColor: '#393033',
-    borderRadius: 8,
-    padding: 9,
-    alignItems: 'center',
-  },
-
-  corAtiva: {
-    borderColor: '#C44A55',
-    backgroundColor: '#351B20',
-  },
-
-  amostraCor: {
-    width: 37,
-    height: 37,
-    borderRadius: 10,
+  circuloCor: {
+    width: 35,
+    height: 35,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
 
-  amostraNumero: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
-
-  nomeCor: {
-    color: '#D0C4C4',
-    fontSize: 10,
-    marginTop: 7,
+  corSelecionada: {
+    borderColor: '#FFFFFF',
   },
 
   historicoCabecalho: {
@@ -833,46 +987,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  limpar: {
-    color: '#C44A55',
+  limparTexto: {
+    color: '#D36A73',
     fontSize: 12,
-    fontWeight: 'bold',
   },
 
   historicoVazio: {
-    color: '#8F8383',
+    color: '#817878',
     fontSize: 13,
-    lineHeight: 20,
-    marginBottom: 20,
+    paddingVertical: 15,
   },
 
   itemHistorico: {
-    backgroundColor: '#20191B',
-    borderWidth: 1,
-    borderColor: '#393033',
-    borderRadius: 8,
-    padding: 13,
-    marginBottom: 9,
+    backgroundColor: '#211A1B',
+    borderBottomWidth: 1,
+    borderBottomColor: '#38282A',
+    padding: 14,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
 
-  historicoNome: {
-    color: '#F0E8E8',
-    fontSize: 13,
+  historicoDado: {
+    color: '#E9DEDE',
+    fontSize: 14,
     fontWeight: 'bold',
   },
 
-  historicoDescricao: {
-    color: '#A99B9B',
+  historicoDetalhe: {
+    color: '#938888',
     fontSize: 11,
-    marginTop: 5,
+    marginTop: 4,
   },
 
-  historicoResultado: {
-    color: '#FFFFFF',
-    fontSize: 22,
+  historicoTotal: {
+    color: '#E06A75',
+    fontSize: 20,
     fontWeight: 'bold',
   },
 });
