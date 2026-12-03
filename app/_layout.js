@@ -1,6 +1,6 @@
 
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function Layout() {
   return (
@@ -20,17 +20,22 @@ export default function Layout() {
         tabBarInactiveTintColor: '#888888',
 
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: 'bold',
+          fontSize: 11,
+          fontWeight: '600',
         },
       }}
     >
+
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 23 }}>⌂</Text>
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="home-outline"
+              color={color}
+              size={size}
+            />
           ),
         }}
       />
@@ -39,21 +44,58 @@ export default function Layout() {
         name="explorar"
         options={{
           title: 'Explorar',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 23 }}>⚔</Text>
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="compass-outline"
+              color={color}
+              size={size}
+            />
           ),
         }}
       />
+      <Tabs.Screen
+        name="biblioteca"
+        options={{
+          title: 'Biblioteca',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="library-outline"
+              color={color}
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+  name="dados"
+  options={{
+    title: 'Dados',
+    tabBarIcon: ({ color, size }) => (
+      <Ionicons
+        name="dice-outline"
+        color={color}
+        size={size}
+      />
+    ),
+  }}
+/>
 
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 23 }}>♙</Text>
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="person-circle-outline"
+              color={color}
+              size={size}
+            />
           ),
         }}
       />
+
+      
+
     </Tabs>
   );
 }
